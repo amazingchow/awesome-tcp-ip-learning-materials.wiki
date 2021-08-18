@@ -5,7 +5,7 @@ $ sudo apt-get update
 $ sudo apt-get install -y tcpdump
 ```
 
-### Install the tcpdump (MacOS)
+### ### Install the tcpdump (MacOS)
 
 ```shell
 $ sudo port install tcpdump
@@ -96,3 +96,181 @@ if __name__ == "__main__":
     cli_socket.shutdown(socket.SHUT_RDWR)
     cli_socket.close()
 ```
+
+### Hack the tcpdump, capture the network packets
+
+* List all interfaces available.
+
+```shell
+# complete version
+$ sudo tcpdump --list-interfaces
+# or short version
+$ sudo tcpdump -D
+```
+
+The special interface "any" allows capturing in any active interface. 
+
+Let's capture the network packets incoming/outcoming interface "eth0".
+
+* Capture all packets incoming/outcoming "eth0" network interface card.
+
+```shell
+# complete version
+$ sudo tcpdump --interface eth0
+# or short version
+$ sudo tcpdump -i eth0
+```
+
+* To limit the number of packets captured and stop automatically, use the -c (for count) option.
+
+```shell
+$ sudo tcpdump -i eth0 -c20
+```
+
+* By default, tcpdump will resolve IP address and port into name. You can disable name resolution and port resolution with -nn.
+
+```shell
+$ sudo tcpdump -i eth0 -nn
+```
+
+This prevents tcpdump from issuing DNS lookups, which helps to lower network traffic while troubleshooting network issues.
+
+* Filter packets.
+
+1. To filter packets based on protocol, just specify the protocol, for example, capture TCP packets only.
+
+```shell
+$ sudo tcpdump -i eth0 -nn tcp
+```
+
+Supported protocols: tcp / udp / icmp / ip / ip6 / arp.
+
+2. Define the snaplength (size) of the capture in bytes. Use -s0 to get everything, unless you are intentionally capturing less.
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0
+```
+
+3. To filter packets only related to a specific host, for example, host 192.168.1.115.
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115"
+```
+
+In this example, tcpdump captures and displays only packets to and from host 192.168.1.115.
+
+4. To filter packets only related to a specific port, for example, port 18989.
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989"
+```
+
+In this example, tcpdump captures and displays only packets related to a tcp service served at 18989.
+
+You can also use a range of ports to filter packets.
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and portrange 18986-18989"
+```
+
+5. To filter packets based on the source or destination IP/Hostname.
+
+```shell
+# specific source IP
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and src 192.168.1.115 and port 18989"
+# or specific destination IP
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and src 192.168.1.115 and port 18989"
+# or a more complex expressions
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and (src 192.168.1.115 or src 192.168.1.116) and port 18989"
+```
+
+6. To filter packets based on desired packet size.
+
+```shell
+# filter packets which <= 128 byte
+$ sudo tcpdump -i eth0 -nn "tcp and host 192.168.1.115 and port 18989 and less 128"
+# filter packets which >= 128 byte
+$ sudo tcpdump -i eth0 -nn "tcp and host 192.168.1.115 and port 18989 and greater 128"
+```
+
+7. To filter packets based on desired TCP flag(s).
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989 and tcp[tcpflags] == tcp-urg "
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989 and tcp[tcpflags] == tcp-syn"
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989 and tcp[tcpflags] == tcp-ack"
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989 and tcp[tcpflags] == tcp-rst"
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989 and tcp[tcpflags] == tcp-fin"
+```
+
+* Check packet content.
+
+To inspect the content of the packet to ensure that the message we're sending contains what we need or that we received the expected response. 
+
+To see the packet content, tcpdump provides two additional flags: -X to print content in HEX, and -A to print the content in ASCII.
+
+For HTTP GET (GET = 0x47, 0x45, 0x54, 0x20).
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 -A "tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420"
+```
+
+For HTTP POST (POST = 0x50, 0x4f, 0x53, 0x54).
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 -A "tcp dst port 18080 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x504f5354)"
+```
+
+Monitor HTTP traffic including request and response headers and message body.
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 -A "tcp port 18080 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)"
+```
+
+* Save captures to a file.
+
+```shell
+$ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989" -vv -w network-data.pcap
+```
+
+### More useful tcpdump options
+
+```text
+* -XX   Same as -X, but also shows the ethernet header.
+* -I    Line-readable output (for viewing as you save, or sending to other commands).
+* -q    Be less verbose (more quiet) with your output.
+* -t    Give human-readable timestamp output.
+* -tttt Give maximally human-readable timestamp output.
+* -S    Print absolute sequence numbers.
+* -e    Get the ethernet header as well.
+* -q    Show less protocol information.
+* -E    Decrypt IPSEC traffic by providing an encryption key.
+```
+
+### Packet Format, let's see the TCP data packet
+
+A real packet
+```text
+15:40:29.176205 IP 192.168.1.120.54288 > 192.168.1.115.18989: Flags [P.], seq 99:148, ack 39, win 512, options [nop,nop,TS val 3293183079 ecr 3293181076], length 49
+```
+
+* The TCP flag, "Flags [P.]".
+
+```text
+Value    Flag    Type Description
+-----------------------------------
+S        SYN     Connection Start
+F        FIN     Connection Finish
+P        PUSH    Data Push
+R        RST     Connection Reset
+.        ACK     Acknowledgment
+```
+
+This field can also be a combination of these values, such as [S.] for a SYN-ACK packet.
+
+* The sequence number of the data contained in the packet, "seq 99:148".
+
+In this example, the sequence is "seq 99:148", which means this packet contains bytes 99 to 148 of this flow.
+
+* Window size which represents the number of bytes available in the receiving buffer, followed by TCP options such as the MSS (Maximum Segment Size) or Window Scale, "win 521".
+
