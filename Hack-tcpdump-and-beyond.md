@@ -5,7 +5,7 @@ $ sudo apt-get update
 $ sudo apt-get install -y tcpdump
 ```
 
-### ### Install the tcpdump (MacOS)
+### Install the tcpdump (MacOS)
 
 ```shell
 $ sudo port install tcpdump
