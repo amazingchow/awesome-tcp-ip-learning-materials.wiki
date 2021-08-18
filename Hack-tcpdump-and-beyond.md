@@ -21,7 +21,7 @@ from time import gmtime, strftime
 
 
 if __name__ == "__main__":
-    HOST = "127.0.0.1"
+    HOST = "192.168.1.115"
     PORT = 18989
 
     svr_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -62,7 +62,7 @@ import time
 
 
 if __name__ == "__main__":
-    HOST = "127.0.0.1"
+    HOST = "192.168.1.115"
     PORT = 18989
 
     cli_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
