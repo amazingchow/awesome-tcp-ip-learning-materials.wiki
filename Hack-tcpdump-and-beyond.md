@@ -16,6 +16,7 @@ $ sudo port install tcpdump
 tcp_svr.py
 ```python
 # -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 import socket
 from time import gmtime, strftime
 
@@ -46,10 +47,16 @@ if __name__ == "__main__":
                         pass
                     conn.shutdown(socket.SHUT_RDWR)
                     conn.close()
-                    break 
+                    break
                 else:
-                    print("Recv:", data.decode("utf-8"))
-                    conn.sendall("{}".format(strftime("%Y-%m-%d %H:%M:%S", gmtime())).encode("utf-8"))
+                    msg = data.decode("utf-8", errors="ignore").strip()
+                    if msg == "exit" or msg == "quit":
+                        conn.shutdown(socket.SHUT_RDWR)
+                        conn.close()
+                        break
+                    else:
+                        print("Recv:", data.decode("utf-8", errors="ignore"))
+                        conn.sendall("{}".format(strftime("%Y-%m-%d %H:%M:%S", gmtime())).encode("utf-8"))
 ```
 
 tcp_cli.py
