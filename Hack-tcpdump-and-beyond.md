@@ -21,7 +21,7 @@ from time import gmtime, strftime
 
 
 if __name__ == "__main__":
-    HOST = "192.168.1.115"
+    HOST = "0.0.0.0"
     PORT = 18989
 
     svr_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
