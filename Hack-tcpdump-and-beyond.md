@@ -16,7 +16,6 @@ $ sudo port install tcpdump
 tcp_svr.py
 ```python
 # -*- coding: utf-8 -*-
-# -*- coding: utf-8 -*-
 import socket
 from time import gmtime, strftime
 
@@ -30,11 +29,15 @@ if __name__ == "__main__":
     svr_socket.bind((HOST, PORT))
     svr_socket.listen(5)
 
+    srv_cnt = 0
     while 1:
+        if srv_cnt == 100:
+            break
         print("Waiting for client connection ...")
         conn, addr = svr_socket.accept()
         conn.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
         print("Connected by", addr)
+        srv_cnt += 1
         with conn:
             while 1:
                 try:
@@ -57,6 +60,8 @@ if __name__ == "__main__":
                     else:
                         print("Recv:", data.decode("utf-8", errors="ignore"))
                         conn.sendall("{}".format(strftime("%Y-%m-%d %H:%M:%S", gmtime())).encode("utf-8"))
+
+    svr_socket().close()
 ```
 
 tcp_cli.py
