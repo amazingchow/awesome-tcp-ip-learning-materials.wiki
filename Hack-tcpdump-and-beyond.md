@@ -13,6 +13,122 @@ $ sudo port install tcpdump
 
 ### Before the tcpdump, just write server/client code for testing
 
+simple_tcp_svr.c
+```c
+#include <netdb.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+#define PORT 18989
+
+int
+main() {
+    int svr_socket, cli_conn, svr_cnt, reuse;
+    socklen_t len;
+    struct sockaddr_in svr_addr, cli_addr;
+
+    svr_socket = socket(AF_INET, SOCK_STREAM, 0);
+    if (svr_socket < 0) {
+        fprintf(stderr, "Failed to create server-side socket\n");
+        exit(-1);
+    }
+
+    reuse = 1;
+    if (setsockopt(svr_socket, SOL_SOCKET, SO_REUSEADDR, (const char *)&reuse, sizeof(reuse)) == -1) {
+        fprintf(stderr, "Server-side socket failed to set option SO_REUSEADDR\n");
+        exit(-1);
+    }
+#ifdef SO_REUSEPORT
+    if (setsockopt(svr_socket, SOL_SOCKET, SO_REUSEPORT, (const char *)&reuse, sizeof(reuse)) == -1) {
+        fprintf(stderr, "Server-side socket failed to set option SO_REUSEPORT\n");
+        exit(-1);
+    }
+#endif
+
+    bzero(&svr_addr, sizeof(svr_addr));
+    svr_addr.sin_family = AF_INET;
+    svr_addr.sin_addr.s_addr = htonl(INADDR_ANY);
+    svr_addr.sin_port = htons(PORT);
+
+    if (bind(svr_socket, (struct sockaddr *)&svr_addr, sizeof(svr_addr)) == -1) {
+        fprintf(stderr, "Server-side socket failed to bind\n");
+        exit(-1);
+    }
+
+    if (listen(svr_socket, 5) == -1) {
+        fprintf(stderr, "Server-side socket failed to listen\n");
+        exit(-1);
+    }
+
+    len = sizeof(cli_addr);
+    svr_cnt = 0;
+    for (;;) {
+        if (svr_cnt == 100) {
+            break;
+        }
+        printf("Waiting for client connection ...\n");
+        cli_conn = accept(svr_socket, (struct sockaddr *)&cli_addr, &len);
+        if (cli_conn < 0) {
+            fprintf(stderr, "Server-side socket failed to accept\n");
+            exit(-1);
+        }
+        printf("Connected by %d:%d\n", cli_addr.sin_addr.s_addr, cli_addr.sin_port);
+        svr_cnt++;
+        shutdown(cli_conn, SHUT_RDWR);
+        close(cli_conn);
+    };
+
+    close(svr_socket);
+}
+```
+
+simple_tcp_cli.c
+```c
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <netinet/in.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <unistd.h>
+
+int
+main() {
+    int cli_socket, n;
+    struct sockaddr_in svr_addr;
+
+    cli_socket = socket(AF_INET, SOCK_STREAM, 0);
+    if (cli_socket < 0) {
+        fprintf(stderr, "Failed to create client-side socket\n");
+        exit(-1);
+    }
+
+    bzero(&svr_addr, sizeof(svr_addr));
+    svr_addr.sin_family = AF_INET;
+    svr_addr.sin_addr.s_addr = inet_addr("10.151.3.111");
+    svr_addr.sin_port = htons(18989);
+
+    if (connect(cli_socket, (struct sockaddr *)&svr_addr, sizeof(svr_addr)) == -1) {
+        fprintf(stderr, "Client-side socket failed to connect\n");
+        exit(-1);
+    }
+
+    for (;;) {
+        char buff[512];
+        bzero(buff, sizeof(buff));
+        if ((n = read(cli_socket, buff, sizeof(buff))) == 0) {
+            break;
+        }
+    }
+
+    close(cli_socket);
+}
+```
+
 tcp_svr.py
 ```python
 # -*- coding: utf-8 -*-
