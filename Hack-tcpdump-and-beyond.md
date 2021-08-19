@@ -162,9 +162,9 @@ if __name__ == "__main__":
                     print("Client connection closed")
                     break
                 if len(data) == 0:
+                    conn.shutdown(socket.SHUT_RDWR)
                     while conn.recv(512):
                         pass
-                    conn.shutdown(socket.SHUT_RDWR)
                     conn.close()
                     break
                 else:
