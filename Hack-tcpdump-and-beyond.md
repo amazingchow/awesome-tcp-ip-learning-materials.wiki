@@ -104,6 +104,117 @@ if __name__ == "__main__":
     cli_socket.close()
 ```
 
+http_svr.py
+```python
+# -*- coding: utf-8 -*-
+import uuid
+
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+
+app = Flask(__name__)
+app.config.from_object(__name__)
+
+CORS(app, resources={r'/*': {'origins': '*'}})
+
+# book inventory
+BOOKS = [
+    {
+        'id': uuid.uuid4().hex,
+        'title': 'On the Road',
+        'author': 'Jack Kerouac',
+        'read': True
+    },
+    {
+        'id': uuid.uuid4().hex,
+        'title': 'Harry Potter and the Philosopher\'s Stone',
+        'author': 'J. K. Rowling',
+        'read': False
+    },
+    {
+        'id': uuid.uuid4().hex,
+        'title': 'Green Eggs and Ham',
+        'author': 'Dr. Seuss',
+        'read': True
+    }
+]
+
+
+@app.route('/ping', methods=['GET'])
+def ping_pong():
+    return jsonify('pong')
+
+
+@app.route('/books', methods=['GET', 'POST'])
+def all_books():
+    response_object = {'status': 'success'}
+    if request.method == 'POST':
+        post_data = request.get_json()
+        BOOKS.append({
+            'id': uuid.uuid4().hex,
+            'title': post_data.get('title'),
+            'author': post_data.get('author'),
+            'read': post_data.get('read')
+        })
+        response_object['message'] = 'Book Added!'
+    else:
+        response_object['books'] = BOOKS
+    return jsonify(response_object)
+
+
+@app.route('/books/<book_id>', methods=['PUT', 'DELETE'])
+def single_book(book_id):
+    response_object = {'status': 'success'}
+    if request.method == 'PUT':
+        post_data = request.get_json()
+        remove_book(book_id)
+        BOOKS.append({
+            'id': uuid.uuid4().hex,
+            'title': post_data.get('title'),
+            'author': post_data.get('author'),
+            'read': post_data.get('read')
+        })
+        response_object['message'] = 'Book Updated!'
+    if request.method == 'DELETE':
+        remove_book(book_id)
+        response_object['message'] = 'Book Removed!'
+    return jsonify(response_object)
+
+
+def remove_book(book_id):
+    for book in BOOKS:
+        if book['id'] == book_id:
+            BOOKS.remove(book)
+            return True
+    return False
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=18988, debug=True)
+```
+
+http_cli.py
+```python
+# -*- coding: utf-8 -*-
+import json
+import requests
+import time
+
+
+if __name__ == "__main__":
+    send_cnt = 0
+    while 1:
+        if send_cnt == 300:
+            break
+        r = requests.get("http://10.151.3.111:18988/books")
+        if r.status_code != 200:
+            print("Failed to send request <status code:", r.status_code, ">")
+            break
+        print("\n{}\n".format(json.dumps(r.json(), indent=4)))
+        time.sleep(2)
+        send_cnt += 1
+```
+
 ### Hack the tcpdump, capture the network packets
 
 * List all interfaces available.
@@ -225,13 +336,13 @@ $ sudo tcpdump -i eth0 -nn -s0 -A "tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x47455420
 For HTTP POST (POST = 0x50, 0x4f, 0x53, 0x54).
 
 ```shell
-$ sudo tcpdump -i eth0 -nn -s0 -A "tcp dst port 18080 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x504f5354)"
+$ sudo tcpdump -i eth0 -nn -s0 -A "tcp dst port 18988 and (tcp[((tcp[12:1] & 0xf0) >> 2):4] = 0x504f5354)"
 ```
 
 Monitor HTTP traffic including request and response headers and message body.
 
 ```shell
-$ sudo tcpdump -i eth0 -nn -s0 -A "tcp port 18080 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)"
+$ sudo tcpdump -i eth0 -nn -s0 -A "tcp port 18988 and (((ip[2:2] - ((ip[0]&0xf)<<2)) - ((tcp[12]&0xf0)>>2)) != 0)"
 ```
 
 * Save captures to a file.
