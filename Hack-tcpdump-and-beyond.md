@@ -488,9 +488,30 @@ $ sudo tcpdump -i eth0 -nn -s0 "tcp and host 192.168.1.115 and port 18989" -vv -
 
 ### Packet Format, let's see the TCP data packet
 
-A real packet
+Real TCP 3-handshakes + some requests/responses + TCP 4-waves
 ```text
-15:40:29.176205 IP 192.168.1.120.54288 > 192.168.1.115.18989: Flags [P.], seq 99:148, ack 39, win 512, options [nop,nop,TS val 3293183079 ecr 3293181076], length 49
+15:22:29.582229 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [S], seq 3704900508, win 64240, options [mss 1460,sackOK,TS val 1089318171 ecr 0,nop,wscale 7], length 0
+15:22:29.611753 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [S.], seq 1017691912, ack 3704900509, win 28960, options [mss 1460,sackOK,TS val 1467716369 ecr 1089318171,nop,wscale 7], length 0
+15:22:29.611825 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [.], ack 1, win 502, options [nop,nop,TS val 1089318201 ecr 1467716369], length 0
+15:22:29.612725 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [P.], seq 1:59, ack 1, win 502, options [nop,nop,TS val 1089318202 ecr 1467716369], length 58
+15:22:29.642163 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [.], ack 59, win 227, options [nop,nop,TS val 1467716400 ecr 1089318202], length 0
+15:22:29.642276 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [P.], seq 1:20, ack 59, win 227, options [nop,nop,TS val 1467716400 ecr 1089318202], length 19
+15:22:29.642289 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [.], ack 20, win 502, options [nop,nop,TS val 1089318231 ecr 1467716400], length 0
+15:22:31.645105 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [P.], seq 59:111, ack 20, win 502, options [nop,nop,TS val 1089320234 ecr 1467716400], length 52
+15:22:31.675123 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [P.], seq 20:39, ack 111, win 227, options [nop,nop,TS val 1467718433 ecr 1089320234], length 19
+15:22:31.675159 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [.], ack 39, win 502, options [nop,nop,TS val 1089320264 ecr 1467718433], length 0
+15:22:33.678087 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [P.], seq 111:166, ack 39, win 502, options [nop,nop,TS val 1089322267 ecr 1467718433], length 55
+15:22:33.708133 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [P.], seq 39:58, ack 166, win 227, options [nop,nop,TS val 1467720466 ecr 1089322267], length 19
+15:22:33.708178 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [.], ack 58, win 502, options [nop,nop,TS val 1089322297 ecr 1467720466], length 0
+15:22:35.710001 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [P.], seq 166:218, ack 58, win 502, options [nop,nop,TS val 1089324299 ecr 1467720466], length 52
+15:22:35.739773 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [P.], seq 58:77, ack 218, win 227, options [nop,nop,TS val 1467722497 ecr 1089324299], length 19
+15:22:35.739816 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [.], ack 77, win 502, options [nop,nop,TS val 1089324329 ecr 1467722497], length 0
+15:22:37.742679 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [P.], seq 218:269, ack 77, win 502, options [nop,nop,TS val 1089326332 ecr 1467722497], length 51
+15:22:37.772509 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [P.], seq 77:96, ack 269, win 227, options [nop,nop,TS val 1467724530 ecr 1089326332], length 19
+15:22:37.772553 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [.], ack 96, win 502, options [nop,nop,TS val 1089326362 ecr 1467724530], length 0
+15:22:39.773348 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [F.], seq 269, ack 96, win 502, options [nop,nop,TS val 1089328362 ecr 1467724530], length 0
+15:22:39.803305 IP 192.168.1.115.18989 > 10.152.205.55.52408: Flags [F.], seq 96, ack 270, win 227, options [nop,nop,TS val 1467726561 ecr 1089328362], length 0
+15:22:39.803317 IP 10.152.205.55.52408 > 192.168.1.115.18989: Flags [.], ack 97, win 502, options [nop,nop,TS val 1089328392 ecr 1467726561], length 0
 ```
 
 * The TCP flag, "Flags [P.]".
