@@ -1,4 +1,4 @@
-## The Linux networking kernel parms files are located:
+## The Linux networking kernel parameters files are located:
 
 ### /proc/sys/net/core
 
